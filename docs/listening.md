@@ -3,7 +3,7 @@
 covers: the steps of the recognition loop, sleep, mute, reload and the known limits
 source: mycroft_classic_listener/listener.py, mycroft_classic_listener/mic.py, mycroft_classic_listener/service.py
 generated: no
-verify: grep -cE "def (_wait_until_wake_word|_record_phrase|wake_up|create_wake_word_recognizer|recognizer_conf_hash|mute_and_confirm_listening)\b" mycroft_classic_listener/listener.py mycroft_classic_listener/mic.py
+verify: python3 docs/check_examples.py
 see: configuration.md, bus-messages.md
 -->
 
@@ -40,6 +40,9 @@ The listener does not use the transcript of a recording shorter than 0.5 seconds
 | Connection error of `requests` | `enclosure.notify.no_internet` | yes |
 | Other request error | none | yes |
 | Other error | `mycroft.speech.recognition.unknown` | yes |
+
+The default plugin `ovos-stt-plugin-server` catches its request errors and returns no result.
+With that plugin, a network failure gives `mycroft.speech.recognition.unknown` and no error sound.
 
 The listener loads one STT plugin and does not read `stt.fallback_module`.
 
@@ -83,7 +86,7 @@ Restart it after you edit `mycroft.conf`.
 The listener calls `found_wake_word()` of the plugin with the audio as an argument.
 The wake word interface of `ovos-plugin-manager` takes no argument, so the call raises an error.
 The error stops the thread that runs STT.
-To prevent this, send `recognizer_loop:wake_up` before anyone says the wake word to a sleeping listener.
+To prevent this, send `recognizer_loop:wake_up` to a sleeping listener before anyone says the wake word and before a service sends `ovos.mic.listen`.
 If the thread stopped, restart the listener.
 
 **Set a `threshold` in the wake word entry for Vosk and wakeforge.**

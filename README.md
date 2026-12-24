@@ -42,7 +42,7 @@ The listener also needs:
 
 - a running OVOS messagebus
 - an audio player for its sounds, such as SoX `play` or `pw-play`
-- a network connection at the first start, because the wake word plugins download models
+- a network connection: the default STT plugin sends each phrase to a public server, and the wake word plugins download their models at the first start
 
 ## Start
 

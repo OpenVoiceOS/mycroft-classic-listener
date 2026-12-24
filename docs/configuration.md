@@ -31,13 +31,14 @@ The column "`ovos-config`" is the value in the default `mycroft.conf` of `ovos-c
 | `save_path` | `gettempdir()` | unset | The folder for the two keys above. It must exist. |
 | `phonemes` | none | unset | A value for the `wake_word` entry, if that entry has no `phonemes`. |
 | `threshold` | none | unset | A value for the `wake_word` entry, if that entry has no `threshold`. |
-| `wake_word_upload.url` | none | `""` | Read, with no effect. The listener uploads no audio. |
-| `wake_word_upload.disable` | none | `true` | Must be present. The listener uploads no audio with any value. |
+| `wake_word_upload.url` | none | `""` | Must be present, and the default `mycroft.conf` sets it. It has no effect: the listener uploads no audio. |
+| `wake_word_upload.disable` | none | `true` | Must be present, and the default `mycroft.conf` sets it. The listener uploads no audio with any value. |
 
 ## Keys outside `listener`
 
 | Key | Effect |
 | :--- | :--- |
+| `lang` | The language of the STT plugin and of the `lang` value in `ovos.utterance.handle`, when the `stt` section sets no `lang`. |
 | `hotwords` | The wake word entries. |
 | `stt` | The STT plugin in `stt.module`, and the configuration of that plugin. |
 | `confirm_listening` | Plays a sound before each recording. The `ovos-config` value is true. |

@@ -24,7 +24,11 @@ Some topics have an `ovos.*` name and a legacy name.
 | `ovos.audio.output.started` | `recognizer_loop:audio_output_start` | `SpecMessage.AUDIO_OUTPUT_STARTED` | Mutes, if `mute_during_output` is true. |
 | `ovos.audio.output.ended` | `recognizer_loop:audio_output_end` | `SpecMessage.AUDIO_OUTPUT_ENDED` | Removes that mute request. |
 | `mycroft.stop` | | `mycroft.stop` | Removes all mute requests. |
-| `open` | | `open` | Emits `enclosure.reset`. |
+
+The listener also handles `open`, a local event of `MessageBusClient`.
+The client raises it when it connects to the messagebus.
+If it connects after the listener registers its handlers, the listener emits `enclosure.reset`.
+Do not send `open` as a bus message: the handler takes no message and fails.
 
 ## Emitted
 
@@ -38,7 +42,7 @@ Some topics have an `ovos.*` name and a legacy name.
 | `enclosure.notify.no_internet` | | `enclosure.notify.no_internet` | STT raises a connection error. | none |
 | `ovos.listener.awoken` | `mycroft.awoken` | `SpecMessage.LISTENER_AWOKEN` | The stand-up word wakes the listener. This path fails: see [Limits](listening.md#limits). | none |
 | `mycroft.mic.get_status.response` | | `response` | A reply to `mycroft.mic.get_status`. | `muted` |
-| `enclosure.reset` | | `EnclosureAPI.reset` | The message `open` arrives. | none |
+| `enclosure.reset` | | `EnclosureAPI.reset` | The bus client connects to the messagebus after the listener registers its handlers, for example on a reconnection. | none |
 
 The record, awoken, unknown and no-internet messages have this context: `client_name` is `mycroft_listener`, and `source` is `audio`.
 The utterance message also has `destination` with the value `skills`.
