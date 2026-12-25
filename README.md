@@ -87,7 +87,7 @@ The default STT plugin sends the recorded phrase to a public server.
 ## Related projects
 
 - [ovos-dinkum-listener](https://github.com/OpenVoiceOS/ovos-dinkum-listener): the default OVOS listener, with VAD plugins and listening modes.
-- [ovos-simple-listener](https://github.com/OpenVoiceOS/ovos-simple-listener): a small listener on the same messagebus contract.
+- [ovos-simple-listener](https://github.com/OpenVoiceOS/ovos-simple-listener): a small listener with a VAD plugin. It emits the same record and utterance topics, and it handles no bus message.
 - [ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager): loads the STT and wake word plugins.
 
 ## Credits

@@ -38,7 +38,7 @@ Do not send `open` as a bus message: the handler takes no message and fails.
 | `ovos.listener.record.started` | `recognizer_loop:record_begin` | `SpecMessage.LISTENER_RECORD_STARTED` | A recording starts. | none |
 | `ovos.listener.record.ended` | `recognizer_loop:record_end` | `SpecMessage.LISTENER_RECORD_ENDED` | A recording ends. | none |
 | `ovos.utterance.handle` | `recognizer_loop:utterance` | `SpecMessage.UTTERANCE` | STT returns text. | `utterances`, `lang`, `session` |
-| `mycroft.speech.recognition.unknown` | | `mycroft.speech.recognition.unknown` | STT gives no result, or fails. | none |
+| `mycroft.speech.recognition.unknown` | | `mycroft.speech.recognition.unknown` | STT gives no result, or raises an error that is not a `requests` error. | none |
 | `enclosure.notify.no_internet` | | `enclosure.notify.no_internet` | STT raises a connection error. | none |
 | `ovos.listener.awoken` | `mycroft.awoken` | `SpecMessage.LISTENER_AWOKEN` | The stand-up word wakes the listener. This path fails: see [Limits](listening.md#limits). | none |
 | `mycroft.mic.get_status.response` | | `response` | A reply to `mycroft.mic.get_status`. | `muted` |
