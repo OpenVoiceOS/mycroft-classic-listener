@@ -1,147 +1,99 @@
 # mycroft-classic-listener
+<!-- agent-hint
+covers: what the listener does, how to install and start it, and a minimal configuration
+source: pyproject.toml, mycroft_classic_listener/__main__.py, mycroft_classic_listener/listener.py, mycroft_classic_listener/mic.py
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-`mycroft-classic-listener` is the original Mycroft voice listener, ported to run on
-OVOS packages. It does not support `instant_listen`, multiple hotwords, VAD, listening
-modes, or fallback STT. It supports fallback hotwords through OPM (OVOS Plugin Manager).
+`mycroft-classic-listener` is the voice loop of mycroft-core on [OpenVoiceOS](https://github.com/OpenVoiceOS) packages.
+It reads the microphone and waits for one wake word.
+It sends the next phrase to a speech-to-text (STT) plugin and puts the text on the OVOS messagebus.
+
+The listener has no voice activity detection (VAD) plugin, no listening modes, no instant listen and no fallback STT.
+It listens for one wake word at a time.
 
 ## Install
 
+PyAudio needs the PortAudio library and its headers.
+On Ubuntu, install the packages that the CI workflows use:
+
 ```bash
-uv pip install -e .
+sudo apt install portaudio19-dev swig
 ```
 
-## Usage
+Then install the listener and the plugins for the default configuration:
 
-The listener reads its settings from the `stt`, `hotwords`, and `listener` sections of
-`mycroft.conf`. Set the STT plugin, the hotword plugins, and the listener behavior there.
+```bash
+uv pip install --prerelease=allow mycroft-classic-listener ovos-stt-plugin-server ovos-ww-plugin-precise-onnx ovos-ww-plugin-vosk
+```
 
-```javascript
+`--prerelease=allow` is necessary because the stable release `0.1.0` needs `ovos-plugin-manager` below `1.0.0`.
+The code that these pages describe is in the `1.x` prereleases.
+
+| Plugin | Configuration entry that it serves |
+| :--- | :--- |
+| `ovos-stt-plugin-server` | `stt.module` |
+| `ovos-ww-plugin-precise-onnx` | the wake word `hey_mycroft` |
+| `ovos-ww-plugin-vosk` | the fallback of the stand-up word `wake_up` |
+
+The listener also needs:
+
+- a running OVOS messagebus
+- an audio player for its sounds, such as SoX `play` or `pw-play`
+- a network connection: the default STT plugin sends each phrase to a public server, and the wake word plugins download their models at the first start
+
+## Start
+
+```bash
+mycroft-classic-listener
+```
+
+The command takes no options.
+The log shows `Waiting for wake word` when the loop runs.
+Say the wake word, wait for the sound, then speak.
+
+## Configuration
+
+The listener reads `mycroft.conf` through `ovos-config`.
+These are the default values of the main keys:
+
+```json
 {
-
-  // Speech to Text parameters
-  // Override: REMOTE
-  "stt": {
-    // select a STT plugin as described in the respective readme
-    "module": "ovos-stt-plugin-server",
-    // the default instance is hosted by a OpenVoiceOS member
-    // it is a google proxy equivalent to mycroft selene
-    "ovos-stt-plugin-server": {"url": "https://stt.openvoiceos.com/stt"}
-  },
-
-  // Hotword configurations
-  "hotwords": {
-    "hey_mycroft": {
-        "module": "ovos-ww-plugin-precise-lite",
-        "model": "https://github.com/OpenVoiceOS/precise-lite-models/raw/master/wakewords/en/hey_mycroft.tflite",
-        "expected_duration": 3,
-        "trigger_level": 3,
-        "sensitivity": 0.5,
-        "fallback_ww": "hey_mycroft_precise"
-    },
-    "hey_mycroft_precise": {
-        "module": "ovos-ww-plugin-precise",
-        "version": "0.3",
-        "model": "https://github.com/MycroftAI/precise-data/raw/models-dev/hey-mycroft.tar.gz",
-        "expected_duration": 3,
-        "trigger_level": 3,
-        "sensitivity": 0.5,
-        "fallback_ww": "hey_mycroft_vosk"
-    },
-    "hey_mycroft_vosk": {
-        "module": "ovos-ww-plugin-vosk",
-        "samples": ["hey mycroft", "hey microsoft", "hey mike roft", "hey minecraft"],
-        "rule": "fuzzy",
-        "fallback_ww": "hey_mycroft_pocketsphinx"
-    },
-    "hey_mycroft_pocketsphinx": {
-        "module": "ovos-ww-plugin-pocketsphinx",
-        "phonemes": "HH EY . M AY K R AO F T",
-        "threshold": 1e-90,
-        "lang": "en-us"
-    },
-    "wake_up": {
-        "module": "ovos-ww-plugin-pocketsphinx",
-        "phonemes": "W EY K . AH P",
-        "threshold": 1e-20,
-        "lang": "en-us"
-    }
-  },
-
-  // Settings used by the wake-up-word listener
-  // Override: REMOTE
   "listener": {
-    "sample_rate": 16000,
-
-    // if enabled the noise level is saved to a ipc file, useful for
-    // debuging if microphone is working but writes a lot to disk,
-    // recommended that you set "ipc_path" to a tmpfs
-    "mic_meter_ipc": true,
-
-    // Set 'save_path' to configure the location of files stored if
-    // 'record_wake_words' and/or 'save_utterances' are set to 'true'.
-    // WARNING: Make sure that user 'mycroft' has write-access on the
-    // directory!
-    // "save_path": "/tmp",
-    // Set 'record_wake_words' to save a copy of wake word triggers
-    // as .wav files under: /'save_path'/mycroft_wake_words
-    "record_wake_words": false,
-
-    // Set 'save_utterances' to save each sentence sent to STT -- by default
-    // they are only kept briefly in-memory.  This can be useful for for
-    // debugging or other custom purposes.  Recordings are saved
-    // under: /'save_path'/mycroft_utterances/<TIMESTAMP>.wav
-    "save_utterances": false,
-    "wake_word_upload": {
-      "disable": true,
-      // official mycroft endpoint disabled, enable if you want to collect your own
-      // eg, eltocino localcroft or personal backend
-      "url": ""
-    },
-
-    // Override as SYSTEM or USER to select a specific microphone input instead of
-    // the PortAudio default input.
-    //   "device_name": "somename",  // can be regex pattern or substring
-    //       or
-    //   "device_index": 12,
-
-    // Retry microphone initialization infinitely on startup
-    "retry_mic_init" : true,
-
-    // Stop listing to the microphone during playback to prevent accidental triggering
-    // This is enabled by default, but instances with good microphone noise cancellation
-    // can disable this to listen all the time, allowing 'barge in' functionality.
-    "mute_during_output" : true,
-
-    // How much (if at all) to 'duck' the speaker output during listening.  A
-    // setting of 0.0 will not duck at all.  A 1.0 will completely mute output
-    // while in a listening state.  Values in between will lower the volume
-    // partially (this is optional behavior, depending on the enclosure).
-    "duck_while_listening" : 0.3,
-
-    // In milliseconds
-    "phoneme_duration": 120,
-    "multiplier": 1.0,
-    "energy_ratio": 1.5,
-
-    // NOTE, multiple hotwords are supported now, these fields define the main wake_word,
-    // this is equivalent to setting "active": true in the "hotwords" section below IF "active" is missing
-    // this field is also used to get a speakable string of main wake word, ie, mycrofts name
-    // this is set by selene and used in naptime skill
     "wake_word": "hey_mycroft",
-    "stand_up_word": "wake_up",
-
-    // Settings used by microphone to set recording timeout
-    "recording_timeout": 10.0,
-    "recording_timeout_with_silence": 3.0
+    "stand_up_word": "wake_up"
+  },
+  "stt": {
+    "module": "ovos-stt-plugin-server"
   }
 }
 ```
 
+The default STT plugin sends the recorded phrase to a public server.
+[Configuration](docs/configuration.md) lists each key that the listener reads.
+[Limits](docs/listening.md#limits) tells you what fails, and how to prevent it.
+
+## Documentation
+
+| Page | What you get there |
+| :--- | :--- |
+| [How it listens](docs/listening.md) | the steps of the loop, sleep and mute, and the limits |
+| [Configuration](docs/configuration.md) | each key, its default and its effect |
+| [Bus messages](docs/bus-messages.md) | the topics that the listener handles and emits |
+| [Speech Service](https://openvoiceos.github.io/beta-technical-manual/speech-service/) | the OVOS technical manual on the listeners |
+
 ## Related projects
 
-- [OpenVoiceOS/ovos-dinkum-listener](https://github.com/OpenVoiceOS/ovos-dinkum-listener): the default OVOS listener, with support for VAD, multiple hotwords, and instant listen.
-- [OpenVoiceOS/ovos-simple-listener](https://github.com/OpenVoiceOS/ovos-simple-listener): a minimal listener that shares the same `recognizer_loop:*` messagebus contract.
-- [OpenVoiceOS/ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager): resolves the STT, hotword, and VAD plugins configured above.
+- [ovos-dinkum-listener](https://github.com/OpenVoiceOS/ovos-dinkum-listener): the default OVOS listener, with VAD plugins and listening modes.
+- [ovos-simple-listener](https://github.com/OpenVoiceOS/ovos-simple-listener): a small listener with a VAD plugin. It emits the same record and utterance topics, and it handles no bus message.
+- [ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager): loads the STT and wake word plugins.
+
+## Credits
+
+The listener comes from the speech client of mycroft-core, copyright Mycroft AI Inc.
+The `Microphone` class comes from [speech_recognition](https://github.com/Uberi/speech_recognition).
 
 ## License
 
