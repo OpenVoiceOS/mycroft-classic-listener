@@ -88,6 +88,7 @@ The wake word interface of `ovos-plugin-manager` takes no argument, so the call 
 The error stops the thread that runs STT.
 To prevent this, send `recognizer_loop:wake_up` to a sleeping listener before anyone says the wake word and before a service sends `ovos.mic.listen`.
 If the thread stopped, restart the listener.
+See [issue #37](https://github.com/OpenVoiceOS/mycroft-classic-listener/issues/37).
 
 **Set a `threshold` in the wake word entry for Vosk and wakeforge.**
 The listener adds `phonemes` and `threshold` to the entry of `wake_word` when the entry has none.
@@ -96,10 +97,12 @@ The entry then holds a null `threshold`.
 The Vosk plugin fails when it scores a transcript, and the recording thread stops.
 The wakeforge plugin fails to load.
 [Configuration](configuration.md#wake-word-entries) has an example.
+See [issue #38](https://github.com/OpenVoiceOS/mycroft-classic-listener/issues/38).
 
 **The confirmation sound needs an audio player.**
 Without a player, the thread that records stops after the wake word.
 Install a player, set `play_wav_cmdline`, or set `confirm_listening` to false.
+See [issue #39](https://github.com/OpenVoiceOS/mycroft-classic-listener/issues/39).
 
 **An STT load error does not stop the process.**
 The log shows `Starting producer/consumer threads for listener failed.`
