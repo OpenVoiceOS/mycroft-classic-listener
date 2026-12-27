@@ -395,12 +395,12 @@ class RecognizerLoop(EventEmitter):
                 config = None
         else:
             LOG.info("Using hotword entry for {}".format(word))
-            if "phonemes" not in config[word]:
+            if "phonemes" not in config[word] and phonemes is not None:
                 LOG.warning(
                     "Phonemes are missing falling back to listeners configuration"
                 )
                 config[word]["phonemes"] = phonemes
-            if "threshold" not in config[word]:
+            if "threshold" not in config[word] and thresh is not None:
                 LOG.warning(
                     "Threshold is missing falling back to listeners configuration"
                 )
