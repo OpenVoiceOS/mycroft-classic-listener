@@ -57,23 +57,18 @@ The documentation of each plugin lists its settings.
 The listener does not read the `listen`, `wakeup` or `stopword` flags of an entry.
 
 The default configuration has the entry `hey_mycroft_vosk`, which uses the Vosk plugin.
-To use it as the wake word, set a `threshold` in the entry.
-`0.75` is the default of the Vosk plugin.
+To use it with the default Vosk threshold of `0.75`, set only the wake word.
 
 ```json
 {
   "listener": {
     "wake_word": "hey_mycroft_vosk"
-  },
-  "hotwords": {
-    "hey_mycroft_vosk": {
-      "threshold": 0.75
-    }
   }
 }
 ```
 
-[Limits](listening.md#limits) tells you why the `threshold` is necessary.
+A `threshold` or `phonemes` value in the wake word entry takes precedence over the value in `listener`.
+When neither section sets a value, the plugin uses its own default.
 
 ---
 [← Prev](listening.md) · [Home](index.md) · [Next →](bus-messages.md)

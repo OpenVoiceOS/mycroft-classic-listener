@@ -90,15 +90,6 @@ To prevent this, send `recognizer_loop:wake_up` to a sleeping listener before an
 If the thread stopped, restart the listener.
 See [issue #37](https://github.com/OpenVoiceOS/mycroft-classic-listener/issues/37).
 
-**Set a `threshold` in the wake word entry for Vosk and wakeforge.**
-The listener adds `phonemes` and `threshold` to the entry of `wake_word` when the entry has none.
-It takes the values from `listener.phonemes` and `listener.threshold`, which are unset by default.
-The entry then holds a null `threshold`.
-The Vosk plugin fails when it scores a transcript, and the recording thread stops.
-The wakeforge plugin fails to load.
-[Configuration](configuration.md#wake-word-entries) has an example.
-See [issue #38](https://github.com/OpenVoiceOS/mycroft-classic-listener/issues/38).
-
 **The confirmation sound needs an audio player.**
 Without a player, the thread that records stops after the wake word.
 Install a player, set `play_wav_cmdline`, or set `confirm_listening` to false.
